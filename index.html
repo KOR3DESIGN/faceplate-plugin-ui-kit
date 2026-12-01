@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Faceplate Demos</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;500&family=M+PLUS+Rounded+1c:wght@800&family=Pirata+One&family=Silkscreen&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one plugin faceplate as the centrepiece, quiet page chrome around it, option panels below.
+   The faceplate's own look comes from the kit (src/kit.js injects it); this file only lays things out. */
+:root{
+  --bg:#eceef3; --card:#f7f8fb; --fg:#161922; --muted:#586074; --line:#cfd4df;
+  --accent:#d9480f; --accent-fg:#ffffff; --code-bg:#e2e5ec;
+  --f-display:"Space Grotesk",system-ui,sans-serif;
+  --f-body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --bg:#0d0f15; --card:#151821; --fg:#e7e9f0; --muted:#9299ab; --line:#272b38; --accent:#ff7a3d; --accent-fg:#14100c; --code-bg:#1a1e29; color-scheme:dark }
+}
+:root[data-theme="dark"]{ --bg:#0d0f15; --card:#151821; --fg:#e7e9f0; --muted:#9299ab; --line:#272b38; --accent:#ff7a3d; --accent-fg:#14100c; --code-bg:#1a1e29; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55}
+.wrap{max-width:1040px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:20px}
+.eyebrow{font:500 .72rem/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+h1{font:700 clamp(1.5rem,3.6vw,2.1rem)/1.15 var(--f-display);margin:0 0 10px;text-wrap:balance;letter-spacing:-.01em}
+h2{font:700 1rem/1.2 var(--f-display);margin:0}
+.lede{margin:0;max-width:65ch;color:var(--muted)}
+kbd{font:500 .78em var(--f-mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--card);color:var(--fg)}
+
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:8px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between}
+.seg{align-self:flex-start;display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:3px;gap:2px}
+.seg button{font:600 .82rem var(--f-body);color:var(--muted);background:none;border:0;border-radius:6px;padding:7px 12px;cursor:pointer}
+.seg button:hover{color:var(--fg)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+.btn{font:600 .82rem var(--f-body);color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:9px 14px;cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn:disabled{opacity:.55;cursor:default}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.skin-note{margin:0;color:var(--muted);font-size:.88rem;min-height:2.8em;max-width:75ch}
+
+.plate{padding:18px;display:flex;flex-direction:column;gap:18px}
+.plate-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.plate-head b{color:var(--p-fg);font-weight:500}
+.views{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) 52px;grid-template-areas:"scope spec meter";gap:10px}
+pk-scope{grid-area:scope}pk-spectrum{grid-area:spec}pk-meter{grid-area:meter}
+.spectral{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:10px}
+.spectral .ctl{align-items:stretch}
+.controls{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,200px);gap:22px;align-items:center}
+.knobs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.faders{display:flex;gap:14px}
+.ctl{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;text-align:center}
+.slides{display:flex;flex-wrap:wrap;gap:18px 28px;align-items:flex-end}
+.switches{display:flex;gap:24px;padding-bottom:22px}
+.top,.bottom{display:flex;flex-direction:column;gap:18px}
+/* wide arrangement used while the showcase reel records, so the plugin fills a 16:9 frame */
+.plate.reel{width:1280px;max-width:none}
+.plate.reel .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:10px;align-items:start}
+.plate.reel .bottom{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:30px;align-items:center}
+.plate.reel .slides{flex-wrap:nowrap}
+.plate.reel :is(pk-scope,pk-spectrum,pk-meter,pk-spectrogram,pk-ridge,pk-curve){height:236px}
+.plate.reel .spectral{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:760px){
+  .spectral{grid-template-columns:minmax(0,1fr)}
+  pk-spectrogram,pk-ridge,pk-curve{height:120px}
+  .views{grid-template-columns:minmax(0,1fr) 46px;grid-template-areas:"scope meter" "spec meter"}
+  pk-meter{height:auto}
+  pk-scope,pk-spectrum{height:96px}
+  .controls{grid-template-columns:auto minmax(0,1fr);gap:18px}
+  .knobs{grid-column:1/-1}
+  .xywrap{justify-self:center;width:100%;max-width:200px}
+  .plate{padding:14px}
+}
+
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.panel p{margin:0;color:var(--muted);font-size:.88rem}
+.row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.check{display:inline-flex;gap:8px;align-items:center;font-size:.9rem;cursor:pointer}
+.check input{accent-color:var(--accent);width:16px;height:16px;margin:0}
+select{font:500 .82rem var(--f-body);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 8px}
+pre{margin:0;font:400 .76rem/1.6 var(--f-mono);background:var(--code-bg);color:var(--fg);border-radius:8px;padding:12px;overflow-x:auto;white-space:pre}
+#log{height:calc(1.6em*7 + 24px)}
+#reel,#reelVideo{display:block;width:100%;max-width:100%;aspect-ratio:16/9;border-radius:8px;background:#0d0f15}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Faceplate · live demo</p>
+    <h1>One set of plugin controls, any skin</h1>
+    <p class="lede">Every control here is bound to the same parameter store, the way it would be bound to a plugin's parameters. Drag a knob, push a pill slider past its end, move the node on the filter curve or load a preset, then switch skins. Hold <kbd>Shift</kbd> for fine adjustment and double-click to reset.</p>
+  </header>
+
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Skin" id="skins"></div>
+    <div class="actions">
+      <button type="button" class="btn" id="preset">Load random preset</button>
+      <button type="button" class="btn" id="sound" aria-pressed="false">Start sound</button>
+    </div>
+  </div>
+  <p class="skin-note" id="skinNote"></p>
+
+  <section class="plate" id="plate" aria-label="Demo plugin">
+    <div class="plate-head pk-head"><b>Filter 01</b><span id="skinTag">Studio</span></div>
+    <div class="top">
+    <div class="views">
+      <pk-scope aria-label="Waveform"></pk-scope>
+      <pk-spectrum aria-label="Spectrum"></pk-spectrum>
+      <pk-meter aria-label="Output level"></pk-meter>
+    </div>
+    <div class="spectral">
+      <div class="ctl"><pk-spectrogram aria-label="Spectrogram"></pk-spectrogram><span class="pk-label">Spectrogram</span></div>
+      <div class="ctl"><pk-ridge aria-label="Waterfall"></pk-ridge><span class="pk-label">Waterfall</span></div>
+      <div class="ctl"><pk-curve x="cutoff" y="res"></pk-curve><span class="pk-label">Filter curve, drag the node</span></div>
+    </div>
+    </div>
+    <div class="bottom">
+    <div class="controls">
+      <div class="knobs">
+        <div class="ctl"><pk-knob param="cutoff"></pk-knob><span class="pk-label">Cutoff</span><output class="pk-value" data-pk-value="cutoff"></output></div>
+        <div class="ctl"><pk-knob param="res"></pk-knob><span class="pk-label">Reso</span><output class="pk-value" data-pk-value="res"></output></div>
+        <div class="ctl"><pk-knob param="drive"></pk-knob><span class="pk-label">Drive</span><output class="pk-value" data-pk-value="drive"></output></div>
+        <div class="ctl"><pk-knob param="level"></pk-knob><span class="pk-label">Level</span><output class="pk-value" data-pk-value="level"></output></div>
+      </div>
+      <div class="faders">
+        <div class="ctl"><pk-fader param="rate"></pk-fader><span class="pk-label">Rate</span><output class="pk-value" data-pk-value="rate"></output></div>
+        <div class="ctl"><pk-fader param="depth"></pk-fader><span class="pk-label">Depth</span><output class="pk-value" data-pk-value="depth"></output></div>
+      </div>
+      <div class="ctl xywrap"><pk-xy x="cutoff" y="res"></pk-xy><span class="pk-label">Cutoff × Reso</span></div>
+    </div>
+    <div class="slides">
+      <div class="ctl"><pk-pill param="mix" icon="mix"></pk-pill><span class="pk-label">Mix</span><output class="pk-value" data-pk-value="mix"></output></div>
+      <div class="ctl"><pk-pill param="width" icon="width"></pk-pill><span class="pk-label">Width</span><output class="pk-value" data-pk-value="width"></output></div>
+      <div class="ctl"><pk-pill param="echo" icon="echo"></pk-pill><span class="pk-label">Echo</span><output class="pk-value" data-pk-value="echo"></output></div>
+      <div class="switches">
+        <div class="ctl"><pk-switch param="lfo"></pk-switch><span class="pk-label">LFO</span></div>
+        <div class="ctl"><pk-switch param="freeze"></pk-switch><span class="pk-label">Freeze</span></div>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <div class="cols">
+    <section class="panel">
+      <h2>Animation</h2>
+      <p>How a control moves when its value changes from outside: a preset load, host automation or another control.</p>
+      <div class="seg" role="group" aria-label="Motion" id="motion">
+        <button type="button" data-motion="spring">Spring</button>
+        <button type="button" data-motion="smooth">Smooth</button>
+        <button type="button" data-motion="instant">Instant</button>
+      </div>
+      <div class="row">
+        <label class="check"><input type="checkbox" id="optIdle"> Idle motion</label>
+        <label class="check"><input type="checkbox" id="optMod" checked> Show modulation</label>
+      </div>
+      <p>Rate and Depth drive an LFO on Cutoff. With modulation shown, the Cutoff knob draws where the value really is, next to where you set it.</p>
+    </section>
+    <section class="panel">
+      <div class="row" style="justify-content:space-between">
+        <h2>Host bridge</h2>
+        <label class="row" style="gap:8px;font-size:.82rem;color:var(--muted)">Adapter
+          <select id="adapter">
+            <option value="juce">JUCE 8 WebView</option>
+            <option value="iplug">iPlug2</option>
+            <option value="clap">CLAP webview</option>
+            <option value="choc">choc</option>
+          </select>
+        </label>
+      </div>
+      <pre id="log" aria-live="off">Move a control to see the calls.</pre>
+      <p>What the adapter would send to the plugin for each gesture. This page runs on the mock adapter; the call shapes are illustrative.</p>
+    </section>
+  </div>
+
+  <section class="panel">
+    <div class="row" style="justify-content:space-between">
+      <h2>Showcase reel</h2>
+      <div class="actions">
+        <button type="button" class="btn" id="shots">Save screenshots</button>
+        <button type="button" class="btn" id="rec">Record reel</button>
+      </div>
+    </div>
+    <p id="recState">Plays every skin for seven seconds with scripted moves and records picture and sound into one video.</p>
+    <canvas id="reel" width="1280" height="720" hidden></canvas>
+    <video id="reelVideo" controls playsinline hidden></video>
+  </section>
+
+  <section class="panel">
+    <h2>Using it</h2>
+    <pre>&lt;div id="plugin"&gt;
+  &lt;pk-knob  param="cutoff"&gt;&lt;/pk-knob&gt;
+  &lt;pk-pill  param="mix" icon="mix"&gt;&lt;/pk-pill&gt;
+  &lt;pk-switch param="lfo"&gt;&lt;/pk-switch&gt;
+  &lt;pk-xy    x="cutoff" y="res"&gt;&lt;/pk-xy&gt;
+  &lt;pk-curve x="cutoff" y="res"&gt;&lt;/pk-curve&gt;
+  &lt;pk-spectrogram&gt;&lt;/pk-spectrogram&gt;
+&lt;/div&gt;
+
+&lt;script type="module"&gt;
+  import { init } from "./src/kit.js";
+  import { juce } from "./src/adapters/juce.js";
+  import * as Juce from "./juce/index.js";
+
+  const kit = init({
+    root: document.querySelector("#plugin"),
+    skin: "pixel",
+    adapter: juce(Juce),
+    params: { cutoff: { label: "Cutoff", default: 0.6 }, /* ... */ },
+  });
+  kit.setSkin("gothic");   // reskins every control at once
+&lt;/script&gt;</pre>
+  </section>
+</div>
+
+<script type="module">
+import { init } from './src/kit.js';
+import { mock } from './src/adapters/mock.js';
+
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), TAU=Math.PI*2;
+const cutHz=v=>20*Math.pow(1000,clamp(v));
+const lfoHz=v=>.05*Math.pow(400,clamp(v));
+const fmtHz=f=>f>=1000?(f/1000).toFixed(f>=10000?1:2)+' kHz':Math.round(f)+' Hz';
+const pct=v=>Math.round(v*100)+'%', onOff=v=>v>.5?'On':'Off';
+
+/* ---------- the plugin's parameters ---------- */
+const params={
+  cutoff:{label:'Cutoff',default:.62,format:v=>fmtHz(cutHz(v))},
+  res:{label:'Resonance',default:.35,format:v=>(v*22).toFixed(1)+' dB'},
+  drive:{label:'Drive',default:.25,format:v=>(v*24).toFixed(1)+' dB'},
+  level:{label:'Level',default:.7,format:v=>v<.003?'-inf dB':(40*Math.log10(v)).toFixed(1)+' dB'},
+  rate:{label:'LFO rate',default:.4,format:v=>lfoHz(v).toFixed(2)+' Hz'},
+  depth:{label:'LFO depth',default:.3,format:pct},
+  mix:{label:'Mix',default:.85,format:pct},
+  width:{label:'Stereo width',default:.6,format:pct},
+  echo:{label:'Echo',default:.25,format:pct},
+  lfo:{label:'LFO on',default:1,format:onOff},
+  freeze:{label:'Freeze spectral views',default:0,format:onOff}
+};
+const ids=Object.keys(params);
+
+/* ---------- host bridge log: what each adapter would send ---------- */
+const CALL={
+  juce:(k,id,v)=>`Juce.getSliderState("${id}").`+(k==='set'?`setNormalisedValue(${v.toFixed(3)})`:k==='begin'?'sliderDragStarted()':'sliderDragEnded()'),
+  iplug:(k,id,v)=>{const i=ids.indexOf(id);return k==='set'?`SPVFUI(${i}, ${v.toFixed(3)})`:k==='begin'?`BPCFUI(${i})`:`EPCFUI(${i})`},
+  clap:(k,id,v)=>`postMessage({ type: "${k==='set'?'param_value':k==='begin'?'gesture_begin':'gesture_end'}", id: "${id}"${k==='set'?', value: '+v.toFixed(3):''} })`,
+  choc:(k,id,v)=>k==='set'?`setParameter("${id}", ${v.toFixed(3)})`:`${k==='begin'?'beginGesture':'endGesture'}("${id}")`
+};
+let lines=[], logDirty=false, logKind='juce';
+function log(k,id,v){
+  const key=k+id;
+  if(k==='set'){const hit=lines.slice(-2).find(l=>l.key===key);if(hit){hit.v=v;logDirty=true;return}}
+  lines.push({k,id,v,key});if(lines.length>7)lines.shift();logDirty=true;
+}
+
+const kit=init({params,adapter:mock({onCall:log}),root:$('#plate'),skin:'studio'});
+const sh=id=>kit.shown(id), cl=id=>clamp(kit.shown(id));
+
+/* ---------- signal: modelled when silent, measured when sound is on ---------- */
+const NB=kit.bands, spec=new Float32Array(NB), scope=new Float32Array(kit.scopeLength), levels=[0,0], hg=new Float32Array(29);
+const lpMag=(f,fc,Q)=>{const x=f/fc;return 1/Math.sqrt((1-x*x)*(1-x*x)+(x/Q)*(x/Q))};
+let lfoPh=0, modv=params.cutoff.default;
+function modelSignal(t){
+  const fc=cutHz(modv),Q=.7+cl('res')*9,drv=1+cl('drive')*4,lev=cl('level'),mx=cl('mix'),wd=cl('width');
+  for(let i=0;i<NB;i++){const f=kit.bandHz(i+.5);const a=(f<100?.04:110/f)*(1-mx+mx*Math.min(lpMag(f,fc,Q),8))*(1+sh('drive')*2)*lev*1.2;
+    const tg=clamp((20*Math.log10(a+1e-6)+50)/50+.035*Math.sin(t*9+i*1.7));spec[i]+=(tg-spec[i])*(tg>spec[i]?.6:.2)}
+  for(let n=1;n<=28;n++)hg[n]=(1-mx+mx*Math.min(lpMag(110*n,fc,Q),6))/n;
+  const ph=(t*.7)%1;
+  for(let i=0;i<scope.length;i++){const x=(i/scope.length*2+ph)*TAU;let s=0;for(let n=1;n<=28;n++)s+=Math.sin(n*x)*hg[n];scope[i]=Math.tanh(s*drv*.45)*lev}
+  const base=lev*(.6+.25*cl('drive')),wob=.14*wd*Math.sin(t*2.3);
+  levels[0]=clamp(base+wob+.03*Math.sin(t*13));levels[1]=clamp(base-wob+.03*Math.sin(t*11));
+}
+
+const SEQ=[45,57,52,57,48,60,55,60,43,55,50,55,41,53,48,52];
+let au=null;
+function toggleSound(){
+  if(!au){
+    const AC=new (window.AudioContext||window.webkitAudioContext)();
+    const o1=AC.createOscillator(),o2=AC.createOscillator();o1.type=o2.type='sawtooth';o2.detune.value=9;
+    const env=AC.createGain();env.gain.value=0;
+    let p1=null,p2=null;
+    if(AC.createStereoPanner){p1=AC.createStereoPanner();p2=AC.createStereoPanner();o1.connect(p1).connect(env);o2.connect(p2).connect(env)}
+    else{o1.connect(env);o2.connect(env)}
+    const flt=AC.createBiquadFilter();flt.type='lowpass';const shp=AC.createWaveShaper();shp.oversample='2x';
+    const out=AC.createGain();out.gain.value=0;const an=AC.createAnalyser();an.fftSize=2048;an.smoothingTimeConstant=.6;
+    const sp=AC.createChannelSplitter(2),aL=AC.createAnalyser(),aR=AC.createAnalyser();aL.fftSize=aR.fftSize=512;
+    const wet=AC.createGain(),dry=AC.createGain(),bus=AC.createGain(),dly=AC.createDelay(1),fbk=AC.createGain(),ech=AC.createGain();
+    dly.delayTime.value=.272;fbk.gain.value=.42;ech.gain.value=0;
+    env.connect(flt).connect(wet).connect(shp);env.connect(dry).connect(shp);shp.connect(out);out.connect(bus);
+    out.connect(dly);dly.connect(fbk).connect(dly);dly.connect(ech).connect(bus);
+    bus.connect(AC.destination);bus.connect(an);bus.connect(sp);sp.connect(aL,0);sp.connect(aR,1);
+    o1.start();o2.start();
+    au={AC,o1,o2,env,flt,shp,out,bus,an,aL,aR,p1,p2,wet,dry,ech,step:0,next:AC.currentTime+.05,on:true,fb:new Uint8Array(1024),td:new Float32Array(2048),tl:new Float32Array(512),drive:-1};
+    setInterval(sched,25);
+  }else{au.on=!au.on;au.on?au.AC.resume():au.AC.suspend()}
+  const b=$('#sound');b.setAttribute('aria-pressed',au.on);b.textContent=au.on?'Stop sound':'Start sound';
+}
+function sched(){
+  if(!au||!au.on)return;const AC=au.AC;if(au.next<AC.currentTime)au.next=AC.currentTime+.02;
+  while(au.next<AC.currentTime+.12){
+    const f=440*Math.pow(2,(SEQ[au.step%SEQ.length]-69)/12);
+    au.o1.frequency.setValueAtTime(f,au.next);au.o2.frequency.setValueAtTime(f,au.next);
+    au.env.gain.setValueAtTime(.5,au.next);au.env.gain.exponentialRampToValueAtTime(.12,au.next+.12);
+    au.step++;au.next+=.136;
+  }
+}
+function driveAudio(){
+  const a=au,n=a.AC.currentTime,mx=cl('mix'),wd=cl('width');
+  a.flt.frequency.setTargetAtTime(Math.min(cutHz(modv),18000),n,.02);
+  a.flt.Q.setTargetAtTime(cl('res')*22,n,.02);
+  a.out.gain.setTargetAtTime(Math.pow(cl('level'),2)*.35,n,.02);
+  a.wet.gain.setTargetAtTime(mx,n,.02);a.dry.gain.setTargetAtTime((1-mx)*.6,n,.02);a.ech.gain.setTargetAtTime(cl('echo')*.8,n,.02);
+  if(a.p1){a.p1.pan.setTargetAtTime(-wd*.85,n,.02);a.p2.pan.setTargetAtTime(wd*.85,n,.02)}
+  const d=Math.round(cl('drive')*40);
+  if(d!==a.drive){a.drive=d;const k=1+d/40*14,c=new Float32Array(257),nk=Math.tanh(k)*(1+d/40*.6);for(let i=0;i<257;i++)c[i]=Math.tanh(k*(i/128-1))/nk;a.shp.curve=c}
+  a.an.getByteFrequencyData(a.fb);const bh=a.AC.sampleRate/2048;
+  for(let i=0;i<NB;i++){const lo=Math.floor(kit.bandHz(i)/bh),hi=Math.max(lo+1,Math.ceil(kit.bandHz(i+1)/bh));let m=0;for(let j=lo;j<hi&&j<1024;j++)m=Math.max(m,a.fb[j]);
+    const tg=m/255;spec[i]+=(tg-spec[i])*(tg>spec[i]?.7:.25)}
+  a.an.getFloatTimeDomainData(a.td);let tr=0;for(let i=1;i<1100;i++){if(a.td[i-1]<0&&a.td[i]>=0){tr=i;break}}
+  for(let i=0;i<scope.length;i++)scope[i]=clamp(a.td[tr+i*5]*2.4,-1,1);
+  [a.aL,a.aR].forEach((nd,c)=>{nd.getFloatTimeDomainData(a.tl);let p=0;for(let i=0;i<a.tl.length;i++)p=Math.max(p,Math.abs(a.tl[i]));levels[c]=clamp((20*Math.log10(p+1e-5)+42)/42)});
+}
+
+/* ---------- per-frame glue between the plugin model and the kit ---------- */
+const logEl=$('#log');
+kit.onFrame((dt,t)=>{
+  lfoPh+=dt*lfoHz(sh('rate'));
+  modv=clamp(sh('cutoff')+Math.sin(lfoPh*TAU)*cl('depth')*.3*cl('lfo'));
+  kit.setModulation('cutoff',(kit.get('lfo')>.5&&sh('depth')>.005)?modv:null);
+  kit.setMarker(cutHz(modv));
+  kit.setOptions({freeze:kit.get('freeze')>.5});
+  if(au&&au.on)driveAudio();else modelSignal(t);
+  kit.setSignal({spectrum:spec,scope,levels});
+  if(logDirty){logDirty=false;logEl.textContent=lines.map(l=>CALL[logKind](l.k,l.id,l.v||0)).join('\n')}
+});
+
+/* ---------- page controls ---------- */
+const skinKeys=Object.keys(kit.skins);
+$('#skins').innerHTML=skinKeys.map(k=>`<button type="button" data-skin="${k}">${kit.skins[k].name}</button>`).join('');
+function setSkin(k){
+  kit.setSkin(k);const S=kit.skins[k];$('#skinTag').textContent=S.name;
+  $('#skinNote').textContent=S.note+((S.knob==='gl3d'||S.knob==='splat')&&!kit.hasWebGL?' WebGL is unavailable here, so the knobs fall back to the vector drawing.':'');
+  $$('#skins button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.skin===k));
+}
+function setMotion(m){kit.setOptions({motion:m});$$('#motion button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.motion===m))}
+$('#skins').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSkin(b.dataset.skin)});
+$('#motion').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMotion(b.dataset.motion)});
+$('#optIdle').checked=kit.options.idle;$('#optIdle').addEventListener('change',e=>kit.setOptions({idle:e.target.checked}));
+$('#optMod').addEventListener('change',e=>kit.setOptions({mod:e.target.checked}));
+$('#adapter').addEventListener('change',e=>{logKind=e.target.value;logDirty=lines.length>0});
+$('#sound').addEventListener('click',toggleSound);
+const rnd=Math.random;
+$('#preset').addEventListener('click',()=>applyPreset({cutoff:.25+rnd()*.7,res:rnd()*.9,drive:rnd(),level:.5+rnd()*.4,rate:.15+rnd()*.7,depth:rnd()*.7,mix:.4+rnd()*.6,width:rnd(),echo:rnd()*.8}));
+function applyPreset(p){for(const id in p)kit.set(id,p[id])}
+setSkin('studio');setMotion(kit.options.motion);
+
+/* ---------- showcase reel: scripted moves through every skin, recorded with sound ---------- */
+const SEG=7;
+const PRE=[
+  {cutoff:.82,res:.62,drive:.3,level:.75,rate:.55,depth:.5,mix:.9,width:.8,echo:.3},
+  {cutoff:.45,res:.8,drive:.7,level:.7,rate:.3,depth:.65,mix:1,width:.4,echo:.15},
+  {cutoff:.7,res:.3,drive:.15,level:.8,rate:.75,depth:.35,mix:.7,width:1,echo:.55},
+  {cutoff:.55,res:.7,drive:.5,level:.72,rate:.45,depth:.7,mix:.95,width:.6,echo:.4},
+  {cutoff:.88,res:.45,drive:.2,level:.78,rate:.65,depth:.4,mix:.8,width:.9,echo:.25},
+  {cutoff:.38,res:.85,drive:.85,level:.68,rate:.25,depth:.6,mix:1,width:.5,echo:.5}
+];
+const ease=x=>x*x*(3-2*x);
+let reel=null;
+function driveReel(t){
+  const k=Math.min(skinKeys.length-1,Math.floor(t/SEG)),u=t-k*SEG;
+  if(k!==reel.k){reel.k=k;reel.f={};setSkin(skinKeys[k])}
+  const once=(name,at,fn)=>{if(u>=at&&!reel.f[name]){reel.f[name]=1;fn()}};
+  if(u<2.4){const e=ease(u/2.4);kit.set('cutoff',.28+.6*e);kit.set('res',.2+.55*Math.sin(e*Math.PI))}
+  once('preset',2.6,()=>applyPreset(PRE[k%PRE.length]));
+  if(u>3.6&&u<5.4){const w=(u-3.6)/1.8;kit.set('mix',.5+.5*Math.cos(w*TAU));kit.set('echo',.5-.5*Math.cos(w*TAU));kit.set('width',ease(w))}
+  once('lfoOff',5.6,()=>kit.set('lfo',0));
+  once('lfoOn',6.2,()=>kit.set('lfo',1));
+  once('home',6.5,()=>{kit.set('cutoff',.3);kit.set('res',.2)});
+}
+function paintReel(g,cv){
+  const k=cv.width/1280,W=1280,H=720,plate=$('#plate'),pr=plate.getBoundingClientRect(),cs=getComputedStyle(plate),S=kit.skins[kit.skin];
+  g.setTransform(k,0,0,k,0,0);g.fillStyle='#0d0f15';g.fillRect(0,0,W,H);
+  g.textBaseline='middle';g.textAlign='left';g.fillStyle='#e7e9f0';g.font='700 34px "Space Grotesk",system-ui,sans-serif';g.fillText(S.name,40,44);
+  g.textAlign='right';g.fillStyle='#9299ab';g.font='500 17px "JetBrains Mono",ui-monospace,monospace';g.fillText('Faceplate  /  one set of controls, '+skinKeys.length+' skins',W-40,46);
+  skinKeys.forEach((k,i)=>{g.fillStyle=k===kit.skin?'#ff7a3d':'#272b38';g.fillRect(40+i*34,72,26,4)});
+  const top=92,s=Math.min((W-80)/pr.width,(H-top-22)/pr.height),ox=(W-pr.width*s)/2,oy=top+((H-top-22)-pr.height*s)/2;
+  const X=x=>ox+(x-pr.left)*s,Y=y=>oy+(y-pr.top)*s,pw=pr.width*s,ph=pr.height*s,rad=Math.min(parseFloat(cs.borderTopLeftRadius)||0,40)*s;
+  const box=()=>{g.beginPath();g.moveTo(ox+rad,oy);g.arcTo(ox+pw,oy,ox+pw,oy+ph,rad);g.arcTo(ox+pw,oy+ph,ox,oy+ph,rad);g.arcTo(ox,oy+ph,ox,oy,rad);g.arcTo(ox,oy,ox+pw,oy,rad);g.closePath()};
+  const line=cs.getPropertyValue('--p-line').trim()||'#333333';
+  g.save();box();g.fillStyle=cs.getPropertyValue('--p-bg').trim()||'#1b2030';g.fill();g.clip();
+  if(kit.skin==='anime'){g.fillStyle='#ffd3e6';for(let y=oy+6;y<oy+ph;y+=12*s)for(let x=ox+6;x<ox+pw;x+=12*s){g.beginPath();g.arc(x,y,1.3*s,0,TAU);g.fill()}}
+  if(kit.skin==='gothic'){const gr=g.createRadialGradient(ox+pw/2,oy,0,ox+pw/2,oy,ph*.8);gr.addColorStop(0,'#24131a');gr.addColorStop(1,'#0b090a');g.fillStyle=gr;g.fillRect(ox,oy,pw,ph)}
+  g.restore();box();g.strokeStyle=cs.borderTopColor;g.lineWidth=Math.max(1,parseFloat(cs.borderTopWidth)*s);g.stroke();
+  for(const c of kit.components){
+    if(!plate.contains(c)||!c.cv||!c.cv.width)continue;const r=c.getBoundingClientRect(),bw=parseFloat(getComputedStyle(c).borderTopWidth)||0;
+    g.drawImage(c.cv,X(r.left),Y(r.top),r.width*s,r.height*s);
+    if(bw){g.strokeStyle=line;g.lineWidth=bw*s;g.strokeRect(X(r.left),Y(r.top),r.width*s,r.height*s)}
+  }
+  g.textAlign='center';
+  for(const el of plate.querySelectorAll('.pk-label,.pk-value,.pk-head > *')){
+    const r=el.getBoundingClientRect(),c=getComputedStyle(el);let tx=el.textContent;if(c.textTransform==='uppercase')tx=tx.toUpperCase();
+    g.font=`${c.fontWeight} ${parseFloat(c.fontSize)*s}px ${c.fontFamily}`;g.fillStyle=c.color;
+    try{g.letterSpacing=((parseFloat(c.letterSpacing)||0)*s)+'px'}catch(e){}
+    g.fillText(tx,X(r.left+r.width/2),Y(r.top+r.height/2));
+  }
+  try{g.letterSpacing='0px'}catch(e){}
+}
+async function record(){
+  if(reel)return;
+  const state=$('#recState'),btn=$('#rec'),cv=$('#reel'),vid=$('#reelVideo'),g=cv.getContext('2d');
+  if(!window.MediaRecorder||!cv.captureStream){state.textContent='This browser cannot record a canvas, so the reel is unavailable here.';return}
+  if(!au||!au.on)toggleSound();
+  const mime=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
+  const dest=au.AC.createMediaStreamDestination();au.bus.connect(dest);
+  const stream=new MediaStream([...cv.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);
+  const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:5e6,audioBitsPerSecond:192e3}),chunks=[];
+  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  const stopped=new Promise(r=>{rec.onstop=r});
+  const total=SEG*skinKeys.length,before=kit.skin,idleBefore=kit.options.idle,motionBefore=kit.options.motion;
+  kit.setOptions({idle:true});setMotion('spring');$('#optIdle').checked=true;
+  cv.hidden=false;vid.hidden=true;btn.disabled=true;
+  $('#plate').classList.add('reel');document.documentElement.style.overflowX='hidden';
+  reel={k:-1,f:{},t0:au.AC.currentTime};rec.start(500);
+  await new Promise(done=>{
+    const off=kit.onDraw(()=>{
+      const t=au.AC.currentTime-reel.t0;
+      if(t>=total){off();done();return}
+      driveReel(t);paintReel(g,cv);
+      state.textContent=`Recording ${kit.skins[kit.skin].name}: ${Math.floor(t)} of ${total} seconds.`;
+    });
+  });
+  rec.stop();await stopped;au.bus.disconnect(dest);
+  reel=null;$('#plate').classList.remove('reel');document.documentElement.style.overflowX='';setSkin(before);kit.setOptions({idle:idleBefore});setMotion(motionBefore);$('#optIdle').checked=idleBefore;btn.disabled=false;
+  const type=mime.split(';')[0],ext=type.includes('mp4')?'mp4':'webm',blob=new Blob(chunks,{type});
+  cv.hidden=true;vid.src=URL.createObjectURL(blob);vid.hidden=false;
+  state.textContent=`Recorded ${total} seconds (${(blob.size/1e6).toFixed(1)} MB, ${ext}).`;
+  if(['localhost','127.0.0.1'].includes(location.hostname)){
+    try{const r=await fetch('/save/showcase.'+ext,{method:'POST',body:blob});if(r.ok)state.textContent+=` Saved to media/showcase.${ext}.`}catch(e){}
+  }
+  window.__reelDone=ext;
+}
+$('#rec').addEventListener('click',record);
+
+/* ---------- one still per skin, in the same wide framing as the reel ---------- */
+async function shots(){
+  if(reel)return;
+  const state=$('#recState'),cv=document.createElement('canvas'),g=cv.getContext('2d'),before=kit.skin,local=['localhost','127.0.0.1'].includes(location.hostname);
+  if(!local){state.textContent='Screenshots are saved by the local demo server. Run python3 tools/serve.py and open the page from there.';return}
+  cv.width=2560;cv.height=1440;reel={k:-1,f:{}};$('#shots').disabled=$('#rec').disabled=true;
+  $('#plate').classList.add('reel');document.documentElement.style.overflowX='hidden';
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));let saved=0;
+  for(const [i,key] of skinKeys.entries()){
+    setSkin(key);applyPreset(PRE[i%PRE.length]);state.textContent=`Capturing ${kit.skins[key].name}.`;
+    await wait(2600);paintReel(g,cv);
+    const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+    try{const r=await fetch(`/save/skin-${key}.png`,{method:'POST',body:blob});if(r.ok)saved++}catch(e){}
+  }
+  reel=null;$('#plate').classList.remove('reel');document.documentElement.style.overflowX='';setSkin(before);
+  $('#shots').disabled=$('#rec').disabled=false;
+  state.textContent=`Saved ${saved} of ${skinKeys.length} screenshots to media/.`;window.__shotsDone=saved;
+}
+$('#shots').addEventListener('click',shots);
+</script>
+</body>
+</html>

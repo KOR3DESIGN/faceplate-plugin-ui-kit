@@ -1,0 +1,35 @@
+{
+  "name": "faceplate-plugin-ui-kit",
+  "version": "0.1.0",
+  "description": "Skinnable web components for audio plugin UIs: knobs, faders, pills, switches, XY pads, meters and spectral views, with adapters for JUCE 8, iPlug2, CLAP and choc.",
+  "author": "kor3design",
+  "type": "module",
+  "main": "src/kit.js",
+  "exports": {
+    ".": "./src/kit.js",
+    "./adapters/*": "./src/adapters/*.js"
+  },
+  "files": [
+    "src",
+    "docs",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "demo": "python3 tools/serve.py 8731"
+  },
+  "keywords": [
+    "audio",
+    "plugin",
+    "vst",
+    "clap",
+    "juce",
+    "iplug2",
+    "webview",
+    "web-components",
+    "knob",
+    "spectrogram"
+  ],
+  "license": "MIT"
+}
